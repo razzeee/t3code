@@ -21,6 +21,7 @@ import {
   ScheduledTaskId,
   ThreadId,
   ProjectId,
+  PROVIDER_SESSION_ACCESS_DENIED_CODE,
   WORKSPACE_MISSING_ERROR_CODE,
   missingWorkspaceMessage,
   type OrchestrationV2Checkpoint,
@@ -2805,11 +2806,14 @@ effectIt.effect("keeps the imported conversation when its provider denies read a
         driver: ProviderDriverKind.make("acpRegistry"),
         providerSessionId: ProviderSessionId.make("new-provider-session"),
         providerThreadId: ProviderThreadId.make("new-provider-thread"),
-        cause: new AcpRequestError({
-          method: "session/load",
-          code: -32000,
-          errorMessage: "Unauthorized",
-        }),
+        cause: Object.assign(
+          new AcpRequestError({
+            method: "session/load",
+            code: -32000,
+            errorMessage: "Unauthorized",
+          }),
+          { providerFailureCode: PROVIDER_SESSION_ACCESS_DENIED_CODE },
+        ),
       }),
     });
     yield* harness.startWithRetry;
